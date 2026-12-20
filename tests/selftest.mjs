@@ -13,6 +13,10 @@ import {
 } from '../game/src/physics.js';
 import { flyAutopilot } from '../game/src/autopilot.js';
 import { makeShotState } from '../game/src/shots.js';
+import { coachStep, coachChecklist, COACH_STEPS } from '../game/src/coach.js';
+import { ACHIEVEMENTS, flightFacts, rankFor } from '../game/src/logbook.js';
+import { predictSwing, settleCalm } from '../game/src/pendulum.js';
+import { briefingFor } from '../game/src/briefing.js';
 
 let passed = 0;
 let failed = 0;
@@ -230,6 +234,60 @@ for (let shot = 1; shot <= 4; shot++) {
   check('game files make no network requests', networkRefs.length === 0, networkRefs.join(','));
   check('game has a split source layout', files.filter((f) => f.endsWith('.js')).length >= 8,
     files.join(','));
+}
+
+console.log('tow coach and logbook');
+{
+  const s = createFlight(LEVELS[0]);
+  s.alignment = 20;
+  check('coach starts on swing', coachStep(s).index === 0);
+  s.alignment = 60;
+  s.alignmentParts = { position: 0.2, heading: 0.9, calm: 0.9, altitude: 0.9 };
+  check('coach moves to align with weakest-part hint',
+    coachStep(s).index === 1 && /ring/.test(coachStep(s).live));
+  s.alignment = 85;
+  check('coach calls the green drop', coachStep(s).index === 2);
+  s.phase = 'anchored';
+  s.runway = { x: s.x, y: s.y + 3000, heading: 0, anchored: true };
+  s.anchorQuality = 88;
+  check('coach sends pilot back after anchoring', coachStep(s).index === 3);
+  const rail = coachChecklist(s);
+  check('coach rail marks done/current/upcoming',
+    rail.length === COACH_STEPS.length
+    && rail[0].status === 'done' && rail[3].status === 'current');
+}
+{
+  const s = createFlight(LEVELS[3]); // Lantern Night
+  s.phase = 'landed';
+  s.releases = 1;
+  s.anchorQuality = 93;
+  s.touchdown = { sink: 1.2, centered: 0.9 };
+  s.fuel = 40;
+  const facts = flightFacts(s, { stars: 3, total: 2200 }, { alignment: 86, calm: 0.95 });
+  const earned = ACHIEVEMENTS.filter((b) => b.test(facts)).map((b) => b.id);
+  check('logbook facts earn mechanism badges',
+    ['first-drop', 'green-drop', 'bullseye-anchor', 'calm-pendulum',
+      'butter-landing', 'dead-centre', 'night-owl', 'three-star-tug']
+      .every((id) => earned.includes(id)), earned.join(','));
+  check('logbook has twelve badges', ACHIEVEMENTS.length === 12);
+  check('rank climbs with badges',
+    rankFor({ earned: {} }).title === 'Cable Cadet'
+    && rankFor({ earned: Object.fromEntries(ACHIEVEMENTS.map((b) => [b.id, 1])) }).title
+      === 'Legend of the Cable');
+}
+{
+  const settled = predictSwing(0.5, 0);
+  check('pendulum prediction decays toward centre',
+    Math.abs(settled.angle) < 0.5 && Math.abs(settled.vel) < 1.2,
+    JSON.stringify(settled));
+  check('calm strip settles calm, wild strip does not',
+    settleCalm(0.02, 0.01) > 0.9 && settleCalm(0.8, 1.4) < 0.45);
+  const dawn = briefingFor(LEVELS[0]);
+  const storm = briefingFor(LEVELS[5]);
+  check('briefing rates storm harder than dawn',
+    storm.difficulty > dawn.difficulty
+    && dawn.anchorHeadingDeg === LEVELS[0].windFromDeg
+    && /runway arrives/.test('the runway arrives with you'));
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);

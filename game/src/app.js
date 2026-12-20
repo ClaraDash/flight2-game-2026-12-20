@@ -13,6 +13,13 @@ import { drawScene } from './render.js';
 import { drawFlightHud, SLOGAN, SLOGAN_SUB } from './hud.js';
 import { FlightSound } from './sound.js';
 import { makeShotState, shotFromQuery } from './shots.js';
+import { drawCoach } from './coach.js';
+import { drawLivingSky } from './sky-life.js';
+import {
+  recordFlight, queueBadgeToasts, drawBadgeToasts, logbookSummaryLine,
+} from './logbook.js';
+import { drawPendulumGauge, resetTrail } from './pendulum.js';
+import { drawBriefingCard } from './briefing.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -38,6 +45,10 @@ const app = {
   keys: new Set(),
   drag: null,
   message: '',
+  // Drop-time snapshot for the logbook: alignment and calm at release
+  // no longer exist by touchdown, so capture them when Space is hit.
+  dropSnapshot: null,
+  loggedFlight: false,
 };
 
 function loadProgress() {
@@ -77,6 +88,9 @@ function startLevel(index) {
   app.assets = assetsFor(level);
   app.screen = 'playing';
   app.endTimer = 0;
+  app.dropSnapshot = null;
+  app.loggedFlight = false;
+  resetTrail();
   app.autopilot = false;
   app.autopilotMemory = { stage: 'tow', until: 0, leg: 0 };
   sound.ensureStarted();
@@ -113,7 +127,15 @@ function currentInput() {
 
 function doRelease() {
   if (app.screen !== 'playing' || !app.state) return;
+  const snapshot = {
+    alignment: app.state.alignment || 0,
+    calm: app.state.alignmentParts?.calm ?? 0,
+  };
   if (releaseRunway(app.state)) {
+    // Keep the best drop of the flight for logbook badges.
+    if (!app.dropSnapshot || snapshot.alignment > app.dropSnapshot.alignment) {
+      app.dropSnapshot = snapshot;
+    }
     sound.ensureStarted();
     sound.releaseClunk();
     setStatus(app.state.message);
@@ -273,6 +295,9 @@ function drawTitleScreen(width, height) {
   ctx.fillStyle = 'rgba(170,220,250,0.9)';
   ctx.font = '700 13.5px system-ui, sans-serif';
   ctx.fillText(`6 VALLEYS · 18 STARS · EARNED ${totalStars()} ★ · KEYBOARD + MOUSE`, x + 40, y + 336);
+  ctx.fillStyle = 'rgba(251,191,36,0.95)';
+  ctx.font = '700 13px system-ui, sans-serif';
+  ctx.fillText(logbookSummaryLine(), x + 40, y + 356);
   drawButton(x + 40, y + 362, 252, 54, '▶  FLY THE TOW', () => startLevel(app.levelIndex), true);
   drawButton(x + 308, y + 362, 252, 54, 'SELECT VALLEY', () => { app.screen = 'select'; });
   drawButton(x + 40, y + 430, 252, 46, 'HOW TO FLY (H)', () => { app.screen = 'help'; });
@@ -400,8 +425,9 @@ function drawHelpScreen(width, height) {
     ['2 · SWING', 'Fly over the gold DROP ZONE ring so the strip trails onto it, nose into the wind (watch the windsock). The alignment meter turns green.'],
     ['3 · DROP', 'Press SPACE to anchor the runway. A crooked drop drifts downwind — fly low over it and press T to pick the cable up and tow again.'],
     ['4 · LAND', 'Turn back, line up on your own strip, and touch down near 110 km/h with a gentle sink. Roll out to a stop.'],
+    ['5 · COACH', 'The tow coach calls one job at a time and the pendulum gauge ghosts where the strip settles — drop while the ghost sits in the green band. Landings write logbook pages and earn twelve mechanism badges.'],
   ];
-  let ly = y + 104;
+  let ly = y + 100;
   for (const [head, body] of steps) {
     ctx.fillStyle = '#6ef2ff';
     ctx.font = '900 17px system-ui, sans-serif';
@@ -409,7 +435,7 @@ function drawHelpScreen(width, height) {
     ctx.fillStyle = 'rgba(228,245,255,0.95)';
     ctx.font = '600 15px system-ui, sans-serif';
     wrapText(body, x + 150, ly, w - 196, 21);
-    ly += 66;
+    ly += 58;
   }
   ctx.fillStyle = '#ffd65a';
   ctx.font = '900 17px system-ui, sans-serif';
@@ -673,6 +699,11 @@ function frame(now) {
           app.progress.stars[id] = Math.max(app.progress.stars[id] || 0, score.stars);
           app.progress.best[id] = Math.max(app.progress.best[id] || 0, score.total);
           saveProgress();
+          if (!app.loggedFlight) {
+            app.loggedFlight = true;
+            const { newly } = recordFlight(app.state, score, app.dropSnapshot);
+            queueBadgeToasts(newly);
+          }
           sound.winArpeggio();
           app.screen = 'win';
           setStatus(`Landed on your runway. ${score.stars} stars, ${score.total} points.`);
@@ -689,15 +720,20 @@ function frame(now) {
 
   const state = backdropState();
   drawScene(ctx, state, app.assets, width, height, renderTime);
+  drawLivingSky(ctx, state, width, height, renderTime);
 
   if (app.screen === 'playing' || app.screen === 'paused') {
     drawFlightHud(ctx, state, width, height, renderTime, true);
+    drawCoach(ctx, state, width, height, renderTime);
+    drawPendulumGauge(ctx, state, width, height, renderTime);
+    drawBadgeToasts(ctx, width, height, renderTime);
     if (app.screen === 'playing') drawFlightButtons(width, height);
     if (app.screen === 'paused') drawPauseScreen(width, height);
   } else if (app.screen === 'title') {
     drawTitleScreen(width, height);
   } else if (app.screen === 'select') {
     drawSelectScreen(width, height);
+    drawBriefingCard(ctx, LEVELS[app.levelIndex], width, height, renderTime);
   } else if (app.screen === 'help') {
     drawHelpScreen(width, height);
   } else if (app.screen === 'win') {

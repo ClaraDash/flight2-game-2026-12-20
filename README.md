@@ -42,6 +42,31 @@ touchdown thud, stall beeper. Title, valley select, help, pause, win
 and crash screens with advice for the next tow. An autopilot demo (G)
 flies the whole manoeuvre hands-off.
 
+## Learning the tow
+
+The mechanism is unusual, so the game teaches it while you fly:
+
+- **Tow coach** — one job at a time, in flight order: swing the strip,
+  line it up into the wind, drop it green, turn back, land on it. The
+  card reads live state and names the weakest alignment part, so the
+  next correction is always explicit.
+- **Pendulum gauge** — the strip's swing trail on an arc, a ghost bar
+  predicting where the swing settles, and a green calm band. Drop
+  while the ghost sits in the band and the strip anchors calm instead
+  of slewing sideways. Cable tension tints gold in a hard bank.
+- **Living sky** — bird flocks on the thermals, balloons drifting with
+  the same wind you fight, a rival tug towing its own lit strip,
+  windsocks streaming at the beacon, chimney smoke leaning downwind,
+  fireflies over Lantern Night. Scenery that reads the wind for you.
+- **Pre-flight briefing** — each valley carded before takeoff: wind
+  and anchor heading, beacon height, par and fuel, gust character and
+  a tow-difficulty rating. There is no airfield below; the runway
+  arrives with you.
+- **Logbook** — every landing writes a page. Twelve badges reward the
+  skills the tow teaches (green drop, bullseye anchor, calm pendulum,
+  second-chance re-tow, butter landing, night and storm landings),
+  and your rank climbs from Cable Cadet to Legend of the Cable.
+
 ## Controls
 
 - **A / D** or **← / →** — bank (this swings the towed runway)
@@ -66,7 +91,7 @@ and writes `dossier.json` with the vendored kit library.
 
 ```sh
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-node tests/selftest.mjs   # 50 checks; the autopilot lands all 6 valleys
+node tests/selftest.mjs   # 61 checks; the autopilot lands all 6 valleys
 ```
 
 ## Layout
@@ -78,6 +103,11 @@ node tests/selftest.mjs   # 50 checks; the autopilot lands all 6 valleys
 - `game/src/hud.js` — compass tape, lit gauges, alignment meter, radar
 - `game/src/levels.js` / `world.js` — six valleys, procedural terrain
 - `game/src/app.js` — shell, input, screens · `sound.js` — WebAudio
+- `game/src/coach.js` — tow coach: five jobs, live weakest-part hints
+- `game/src/pendulum.js` — swing trail, settle ghost, calm band
+- `game/src/sky-life.js` — birds, balloons, rival tug, windsocks
+- `game/src/briefing.js` — pre-flight valley briefing cards
+- `game/src/logbook.js` — twelve badges, career pages, tug rank
 - `screenshots/` — four real renders (`?shot=1..4` frozen presets)
 
 ---

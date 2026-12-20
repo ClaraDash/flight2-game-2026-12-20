@@ -8,7 +8,11 @@
 // scoring, anchor drift, re-towing, fuel and stall discipline, lit
 // instruments (altitude, airspeed, heading, vertical speed), synthesized
 // sound, and a complete shell: title, valley select, help, pause, win
-// and crash screens.
+// and crash screens. A tow coach narrates the five jobs (swing, align,
+// drop, return, land), a pendulum gauge predicts where the strip
+// settles, a living sky (birds, balloons, a rival tug, windsocks)
+// reads the wind for you, a pre-flight briefing cards each valley, and
+// a logbook keeps twelve mechanism badges and your tug rank.
 //
 // The game is game/ as plain static files (no build step, no network).
 // This program preflights the entry, copies game/ and screenshots/ to
