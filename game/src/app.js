@@ -83,8 +83,8 @@ function startLevel(index) {
   const level = LEVELS[app.levelIndex];
   app.state = createFlight(level);
   app.state.camHeading = app.state.heading;
-  app.state.message = 'TOW THE STRIP TO THE GOLD RING — IT SWINGS BEHIND YOU';
-  app.state.messageTime = 6;
+  app.state.message = 'BANK WITH A/D — THE RUNWAY SWINGS BEHIND YOU';
+  app.state.messageTime = 5;
   app.assets = assetsFor(level);
   app.screen = 'playing';
   app.endTimer = 0;
@@ -494,13 +494,13 @@ function drawWinScreen(width, height) {
   const score = finalScore(state);
   ctx.fillStyle = 'rgba(4,16,12,0.42)';
   ctx.fillRect(0, 0, width, height);
-  const w = Math.min(640, width - 90);
+  const w = Math.min(600, width - 90);
   const x = width / 2 - w / 2;
-  const y = Math.max(36, height * 0.08);
-  overlayPanel(x, y, w, 540);
+  const y = Math.max(44, height * 0.1);
+  overlayPanel(x, y, w, 500);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#7dff9a';
-  ctx.font = '900 42px system-ui, sans-serif';
+  ctx.font = '900 38px system-ui, sans-serif';
   ctx.fillText('LANDED ON YOUR RUNWAY', width / 2, y + 66);
   ctx.fillStyle = 'rgba(228,245,255,0.94)';
   ctx.font = '600 16px system-ui, sans-serif';
@@ -540,11 +540,11 @@ function drawWinScreen(width, height) {
   ctx.font = '900 27px ui-monospace, Menlo, monospace';
   ctx.fillText(String(score.total), x + w - 70, ry + 18);
   const last = app.levelIndex >= LEVELS.length - 1;
-  drawButton(x + 50, y + 452, 252, 54, last ? 'FLY IT AGAIN (R)' : 'NEXT VALLEY (ENTER)', () => {
+  drawButton(x + 40, y + 416, 252, 54, last ? 'FLY IT AGAIN (R)' : 'NEXT VALLEY (ENTER)', () => {
     if (last) startLevel(app.levelIndex);
     else startLevel(app.levelIndex + 1);
   }, true);
-  drawButton(x + w - 302, y + 452, 252, 54, 'SELECT VALLEY', () => { app.screen = 'select'; });
+  drawButton(x + w - 292, y + 416, 252, 54, 'SELECT VALLEY', () => { app.screen = 'select'; });
 }
 
 function failTips(state) {
@@ -623,17 +623,17 @@ function drawFlightButtons(width, height) {
   // Mouse-first controls so the game is playable without a keyboard too.
   if (app.state.phase === 'tow') {
     const ready = app.state.alignment >= 78;
-    drawButton(width - 252, height - 186, 220, 52,
+    drawButton(width - 224, height - 152, 208, 48,
       ready ? '⬇ DROP RUNWAY!' : '⬇ DROP RUNWAY', doRelease, ready);
   } else if (app.state.phase === 'anchored') {
-    drawButton(width - 252, height - 186, 220, 52, '↺ RE-TOW (T)', doRetow, false);
+    drawButton(width - 224, height - 152, 208, 48, '↺ RE-TOW (T)', doRetow, false);
   }
-  drawButton(width - 132, 16, 116, 42, '❚❚ PAUSE', () => { app.screen = 'paused'; });
+  drawButton(width - 122, 14, 106, 38, '❚❚ PAUSE', () => { app.screen = 'paused'; });
   if (app.autopilot) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#6ef2ff';
     ctx.font = '900 15px system-ui, sans-serif';
-    ctx.fillText('AUTOPILOT DEMO — G TO TAKE THE STICK', width / 2, 160);
+    ctx.fillText('AUTOPILOT DEMO — G TO TAKE THE STICK', width / 2, 134);
   }
 }
 

@@ -233,7 +233,8 @@ export function drawBadgeToasts(ctx, width, height, time) {
   const w = 320;
   const h = 64;
   const x = 18 - (1 - slide) * (w + 30);
-  const y = height - h - 96;
+  const y = 196; // under the coach card, clear of the pendulum gauge
+  void height;
 
   ctx.save();
   ctx.globalAlpha = Math.max(0, fade);

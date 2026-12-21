@@ -175,17 +175,19 @@ function roundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-// Draw the coach card: current verb in large type, one live detail line,
-// and the five-step rail underneath. Positioned top-centre under the
-// mechanism banner, clear of the instruments and the objective chip.
+// Draw the coach card: current verb in large type, one live detail
+// (wrapped to two short lines), and the five-step rail underneath.
+// It lives in the left column under the mission chip, so the beacon
+// ring and the swinging strip keep the centre of the chase view.
 export function drawCoach(ctx, state, width, height, time) {
   if (!state || state.phase === 'landed') return;
   const { index, live } = coachStep(state);
   const step = COACH_STEPS[index];
-  const cardW = Math.min(500, width - 40);
-  const cardH = 84;
-  const x = (width - cardW) / 2;
-  const y = 198;
+  const cardW = Math.min(302, width - 40);
+  const cardH = 98;
+  const x = 16;
+  const y = 88;
+  void height;
 
   ctx.save();
   // Card body with a soft shadow so it reads over bright sky and terrain.
@@ -193,7 +195,7 @@ export function drawCoach(ctx, state, width, height, time) {
   ctx.shadowBlur = 18;
   ctx.shadowOffsetY = 4;
   roundedRect(ctx, x, y, cardW, cardH, 14);
-  ctx.fillStyle = 'rgba(8, 20, 38, 0.72)';
+  ctx.fillStyle = 'rgba(8, 20, 38, 0.6)';
   ctx.fill();
   ctx.shadowBlur = 0;
   ctx.shadowOffsetY = 0;
@@ -208,23 +210,28 @@ export function drawCoach(ctx, state, width, height, time) {
   ctx.font = '700 11px system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(`TOW COACH · STEP ${index + 1} OF ${COACH_STEPS.length}`, x + 16, y + 22);
+  ctx.fillText(`TOW COACH · STEP ${index + 1} OF ${COACH_STEPS.length}`, x + 14, y + 20);
 
-  // The one job, big.
+  // The one job, big — shrunk to fit the column when the verb is long.
   ctx.fillStyle = index === 2 ? '#4ade80' : '#f8fafc';
-  ctx.font = '800 24px system-ui, sans-serif';
-  ctx.fillText(step.verb, x + 16, y + 50);
+  let verbSize = 21;
+  ctx.font = `800 ${verbSize}px system-ui, sans-serif`;
+  while (ctx.measureText(step.verb).width > cardW - 28 && verbSize > 13) {
+    verbSize -= 1;
+    ctx.font = `800 ${verbSize}px system-ui, sans-serif`;
+  }
+  ctx.fillText(step.verb, x + 14, y + 45);
 
-  // Live detail from the actual flight state.
+  // Live detail from the actual flight state, wrapped to two lines.
   ctx.fillStyle = 'rgba(226, 232, 240, 0.92)';
-  ctx.font = '500 13px system-ui, sans-serif';
+  ctx.font = '500 12px system-ui, sans-serif';
   const detail = live || step.detail;
-  ctx.fillText(trimToWidth(ctx, detail, cardW - 32), x + 16, y + 70);
+  wrapTwoLines(ctx, detail, x + 14, y + 62, cardW - 28, 15);
 
   // Five-step rail: filled dots for done, pulsing ring for current.
   const railY = y + cardH - 10;
-  const railX0 = x + 16;
-  const railX1 = x + cardW - 16;
+  const railX0 = x + 14;
+  const railX1 = x + cardW - 14;
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -263,4 +270,24 @@ function trimToWidth(ctx, text, maxWidth) {
     out = out.slice(0, -1);
   }
   return `${out}…`;
+}
+
+function wrapTwoLines(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  const lines = [];
+  let line = '';
+  let truncated = false;
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+      if (lines.length === 2) { truncated = true; break; }
+    } else line = test;
+  }
+  if (lines.length < 2 && line) lines.push(line);
+  if (truncated && lines.length === 2) lines[1] = `${lines[1]}…`;
+  lines.slice(0, 2).forEach((l, i) => {
+    ctx.fillText(i === 1 ? trimToWidth(ctx, l, maxWidth) : l, x, y + i * lineHeight);
+  });
 }

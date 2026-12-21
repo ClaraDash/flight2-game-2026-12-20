@@ -215,6 +215,23 @@ for (let shot = 1; shot <= 4; shot++) {
     Boolean(preset.state && preset.state.level && preset.state.runway !== undefined));
 }
 {
+  // The cover shot is the drop moment: alignment green, strip swung
+  // visibly wide, coach calling the release.
+  const cover = makeShotState(1).state;
+  check('cover shot alignment is in the green release zone',
+    cover.alignment >= 78, `${cover.alignment.toFixed(1)}`);
+  check('cover shot strip is swung wide on its cable',
+    Math.abs(cover.swing) > 0.35, `${cover.swing}`);
+  check('cover shot coach calls the drop', coachStep(cover).index === 2);
+  const dusk = makeShotState(2).state;
+  const duskDist = Math.hypot(dusk.x - dusk.runway.x, dusk.y - dusk.runway.y);
+  check('dusk shot is on short final to the anchored strip',
+    dusk.phase === 'anchored' && duskDist < 380, `${duskDist.toFixed(0)} m`);
+  const night = makeShotState(3).state;
+  check('night shot alignment is climbing toward green',
+    night.alignment > 60, `${night.alignment.toFixed(1)}`);
+}
+{
   const here = dirname(fileURLToPath(import.meta.url));
   const gameDir = join(here, '..', 'game');
   const files = [];

@@ -211,9 +211,9 @@ export function stepFlight(state, input, dt) {
   // and a lazy pilot lets it oscillate through the drop.
   if (state.phase === 'tow') {
     const windAcross = wind.x * Math.cos(state.heading) - wind.y * Math.sin(state.heading);
-    const accel = -0.62 * Math.sin(state.swing)
-      - 0.34 * state.swingVel
-      - turnRate * 1.55
+    const accel = -0.66 * Math.sin(state.swing)
+      - 0.3 * state.swingVel
+      - turnRate * 1.8
       + windAcross * 0.006
       + state.gust * 0.05;
     state.swingVel += accel * dt;

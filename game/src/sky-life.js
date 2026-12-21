@@ -110,16 +110,19 @@ function drawBalloon(ctx, x, y, r, hue, time, phase) {
   ctx.restore();
 }
 
-function drawBalloons(ctx, width, height, time, seed, windSpeed) {
+function drawBalloons(ctx, width, height, time, seed, windSpeed, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
   const drift = 0.004 + windSpeed * 0.0012;
   for (let i = 0; i < 3; i++) {
     const t = wrap01(time * drift + seeded(seed, 40 + i));
     const x = -90 + t * (width + 180);
-    const y = height * (0.16 + seeded(seed, 50 + i) * 0.26);
-    const r = 20 + seeded(seed, 60 + i) * 20;
+    const y = height * (0.13 + seeded(seed, 50 + i) * 0.22);
+    const r = 11 + seeded(seed, 60 + i) * 12;
     const hue = Math.floor(seeded(seed, 70 + i) * 360);
     drawBalloon(ctx, x, y, r, hue, time, i * 2.1);
   }
+  ctx.restore();
 }
 
 // --- Rival tug ---------------------------------------------------------
@@ -131,7 +134,7 @@ function drawRivalTug(ctx, width, height, time, seed) {
   const dir = seeded(seed, 91) > 0.5 ? 1 : -1;
   const x = dir > 0 ? -140 + t * (width + 280) : width + 140 - t * (width + 280);
   const y = height * 0.3 + Math.sin(time * 0.4 + seed * 9) * 18;
-  const s = 0.55; // distant: roughly half the hero plane's presence
+  const s = 0.44; // distant: well under the hero plane's presence
   const swing = Math.sin(time * 0.7 + seed * 5) * 0.35;
 
   ctx.save();
@@ -201,9 +204,9 @@ function drawRivalTug(ctx, width, height, time, seed) {
 // A windsock near the lower third, streaming with the level wind. The
 // sock angle is the lesson: drop the strip nose-into this.
 function drawWindsock(ctx, width, height, time, windSpeed, windFromDeg) {
-  const x = width * 0.685;
-  const baseY = height * 0.7;
-  const poleH = 64;
+  const x = width * 0.822;
+  const baseY = height * 0.62;
+  const poleH = 54;
   const topY = baseY - poleH;
   const droop = Math.max(0, 0.55 - windSpeed * 0.055);
   const flutter = Math.sin(time * (3 + windSpeed)) * 0.05;
@@ -255,7 +258,7 @@ function drawSmoke(ctx, width, height, time, seed, windSpeed) {
   ctx.save();
   for (let c = 0; c < 4; c++) {
     const cx = width * (0.12 + seeded(seed, 110 + c) * 0.7);
-    const cy = height * (0.86 + seeded(seed, 120 + c) * 0.06);
+    const cy = height * (0.78 + seeded(seed, 120 + c) * 0.05);
     for (let p = 0; p < 7; p++) {
       const age = wrap01(time * 0.07 + p / 7 + seeded(seed, 130 + c));
       const px = cx + age * (26 + windSpeed * 9);
@@ -274,7 +277,7 @@ function drawFireflies(ctx, width, height, time, seed) {
   ctx.save();
   for (let i = 0; i < 42; i++) {
     const bx = seeded(seed, 200 + i) * width;
-    const by = height * (0.62 + seeded(seed, 260 + i) * 0.34);
+    const by = height * (0.58 + seeded(seed, 260 + i) * 0.26);
     const x = bx + Math.sin(time * 0.7 + i * 1.9) * 22;
     const y = by + Math.cos(time * 0.55 + i * 2.6) * 12;
     const glow = 0.35 + 0.65 * Math.abs(Math.sin(time * 1.6 + i * 2.3));
@@ -300,7 +303,7 @@ export function drawLivingSky(ctx, state, width, height, time) {
   const storm = (level.id || '').includes('storm');
 
   drawSmoke(ctx, width, height, time, seed, level.windSpeed || 0);
-  if (!storm) drawBalloons(ctx, width, height, time, seed, level.windSpeed || 0);
+  if (!storm) drawBalloons(ctx, width, height, time, seed, level.windSpeed || 0, night ? 0.5 : 0.92);
   if (night) {
     drawFireflies(ctx, width, height, time, seed);
   } else {

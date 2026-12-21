@@ -8,7 +8,7 @@
 
 **Your runway is on a tow cable behind you: swing it into the wind, drop it, then land on the runway you towed.**
 
-![Tow the Runway — the strip swung wide on its cable, beacon ring ahead, instruments lit](screenshots/1-tow-the-runway.jpg)
+![Tow the Runway — chase view at the drop moment: the lit strip swung wide on its pennant cable, alignment green at 78%, DROP ZONE ring and ghost runway ahead over a dawn valley, slim lit instruments](screenshots/1-tow-the-runway.jpg)
 
 Six valleys have no airfields, so your tug plane tows a floating runway
 strip on a 150 m cable. The strip swings behind you like a pendulum:
@@ -21,8 +21,9 @@ fly low over it and press T to pick the cable up and tow again.
 
 ## The sortie
 
-1. **Tow** — chase view over a procedural valley: river, pine ridges,
-   villages that have never seen a runway, a windsock at the beacon.
+1. **Tow** — a big chase view over a living procedural valley: sunlit
+   river, pine ridges, field patches, a valley road, villages that
+   have never seen a runway, and the gold DROP ZONE ring ahead.
 2. **Swing** — A/D bank is what swings the strip; the alignment meter
    scores position, into-wind heading, calm swing and drop altitude.
 3. **Drop** — Space anchors the strip on its balloons. Quality is
@@ -35,8 +36,9 @@ Valleys: Dawn Meadow, River Bend, Ember Dusk, Lantern Night (fly by
 the edge lights), Sawtooth Canyon, Storm Gate (rain, lightning, gusts
 that make the runway want to fly). Fuel burns faster at full throttle
 and the tug stalls near 61 km/h, so a sortie is a series of decisions,
-not a cruise. Lit instruments throughout: altitude, airspeed, heading
-compass tape, vertical speed, fuel, tow radar and round gauges.
+not a cruise. Lit instruments throughout, kept slim so the valley
+owns the frame: altitude, airspeed and heading readouts, vertical
+speed, fuel, a pocket tow radar and round gauges around the meter.
 Synthesized WebAudio — engine, wind, release clunk, anchor chime,
 touchdown thud, stall beeper. Title, valley select, help, pause, win
 and crash screens with advice for the next tow. An autopilot demo (G)
@@ -91,7 +93,7 @@ and writes `dossier.json` with the vendored kit library.
 
 ```sh
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-node tests/selftest.mjs   # 61 checks; the autopilot lands all 6 valleys
+node tests/selftest.mjs   # 66 checks; the autopilot lands all 6 valleys
 ```
 
 ## Layout

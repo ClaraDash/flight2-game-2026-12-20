@@ -88,21 +88,22 @@ export function drawPendulumGauge(ctx, state, width, height, time) {
   }
   sampleTrail(state.swing || 0, time);
 
-  const w = 300;
-  const h = 118;
-  // Lower-left, clear of the aircraft, the towed strip and the panel.
-  const x = 18;
-  const y = height - h - 212;
+  const w = 238;
+  const h = 98;
+  // Lower-left pocket gauge, clear of the aircraft and the strip,
+  // sitting just above the thin instrument bar.
+  const x = 16;
+  const y = height - h - 104;
   const cx = x + w / 2;
-  const cy = y + 26;
-  const radius = 74;
+  const cy = y + 22;
+  const radius = 56;
 
   ctx.save();
   ctx.shadowColor = 'rgba(4, 12, 24, 0.45)';
   ctx.shadowBlur = 14;
   ctx.shadowOffsetY = 3;
   roundRect(ctx, x, y, w, h, 14);
-  ctx.fillStyle = 'rgba(8, 20, 38, 0.66)';
+  ctx.fillStyle = 'rgba(8, 20, 38, 0.55)';
   ctx.fill();
   ctx.shadowBlur = 0;
   ctx.shadowOffsetY = 0;
@@ -113,7 +114,7 @@ export function drawPendulumGauge(ctx, state, width, height, time) {
   ctx.fillStyle = '#7dd3fc';
   ctx.font = '700 10px system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('STRIP PENDULUM · GHOST = WHERE IT SETTLES', cx, y + 16);
+  ctx.fillText('STRIP PENDULUM · GHOST = SETTLE POINT', cx, y + 15);
 
   // Swing arc track.
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
@@ -135,8 +136,8 @@ export function drawPendulumGauge(ctx, state, width, height, time) {
   // Tick labels: bank left / calm / bank right.
   ctx.fillStyle = 'rgba(226, 232, 240, 0.75)';
   ctx.font = '600 9px system-ui, sans-serif';
-  const left = arcPoint(cx, cy, radius + 14, -0.95);
-  const right = arcPoint(cx, cy, radius + 14, 0.95);
+  const left = arcPoint(cx, cy, radius + 13, -0.95);
+  const right = arcPoint(cx, cy, radius + 13, 0.95);
   ctx.fillText('SWING', left.x, left.y);
   ctx.fillText('SWING', right.x, right.y);
 
@@ -208,8 +209,8 @@ export function drawPendulumGauge(ctx, state, width, height, time) {
   ctx.fillStyle = calm > 0.72 ? '#4ade80' : 'rgba(226, 232, 240, 0.9)';
   ctx.font = '800 12px system-ui, sans-serif';
   const label = calm > 0.72
-    ? `SETTLING CALM ${Math.round(calm * 100)}% — GOOD DROP WINDOW`
-    : `SETTLE CALM ${Math.round(calm * 100)}% · LEVEL OFF TO CALM IT`;
+    ? `SETTLING CALM ${Math.round(calm * 100)}% — DROP WINDOW`
+    : `SETTLE CALM ${Math.round(calm * 100)}% · LEVEL OFF`;
   ctx.fillText(label, cx, y + h - 8);
   ctx.restore();
 }

@@ -30,7 +30,7 @@ export function terrainHeight(level, x, y) {
     + ridge * clamp(valley / 700, 0, 1) - riverCut;
 }
 
-export function scatterTrees(level, count = 1100) {
+export function scatterTrees(level, count = 1550) {
   const rng = makeRng(level.seed * 7 + 13);
   const trees = [];
   for (let i = 0; i < count; i++) {
@@ -49,6 +49,8 @@ export function villageHouses(level) {
     { x: level.beacon.x + 330, y: level.beacon.y - 260 },
     { x: -260, y: 420 },
     { x: level.beacon.x - 520, y: level.beacon.y + 420 },
+    { x: level.beacon.x * 0.4 + 380, y: level.beacon.y * 0.45 },
+    { x: level.beacon.x - 240, y: level.beacon.y - 780 },
   ];
   for (const c of clusters) {
     const n = 9 + Math.floor(rng() * 6);
@@ -66,7 +68,7 @@ export function villageHouses(level) {
   return houses;
 }
 
-export function cloudField(level, count = 46) {
+export function cloudField(level, count = 62) {
   const rng = makeRng(level.seed * 17 + 3);
   const clouds = [];
   for (let i = 0; i < count; i++) {

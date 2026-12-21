@@ -8,7 +8,11 @@
 // scoring, anchor drift, re-towing, fuel and stall discipline, lit
 // instruments (altitude, airspeed, heading, vertical speed), synthesized
 // sound, and a complete shell: title, valley select, help, pause, win
-// and crash screens. A tow coach narrates the five jobs (swing, align,
+// and crash screens. The chase view is built to be read at a glance:
+// a large tug with wingtip vortices, the lit strip swung wide on a
+// pennant cable with tension glow, the gold DROP ZONE ring and ghost
+// runway ahead, and a slim HUD (one mechanism line, left-column coach,
+// thin instrument bar) over a dense procedural valley. A tow coach narrates the five jobs (swing, align,
 // drop, return, land), a pendulum gauge predicts where the strip
 // settles, a living sky (birds, balloons, a rival tug, windsocks)
 // reads the wind for you, a pre-flight briefing cards each valley, and
